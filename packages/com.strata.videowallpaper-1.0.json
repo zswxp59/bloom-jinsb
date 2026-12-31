@@ -1,0 +1,52 @@
+{
+ "id": "com.strata.videowallpaper",
+ "name": "VideoWallpaper",
+ "version": "1.0",
+ "author": "Strata",
+ "description": "Video en boucle derriere l'ecran verrouille et l'accueil. Pause dans les apps, en always-on et ecran eteint. (base : amania-Jailbreak/jinsb)",
+ "section": "Wallpaper",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Show the video wallpaper",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "showLock",
+   "title": "Lock screen",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "showHome",
+   "title": "Home screen",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "muted",
+   "title": "Muted",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "pauseInApps",
+   "title": "Pause while an app is open",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "url",
+   "title": "Video address",
+   "kind": "text",
+   "default": "https://raw.githubusercontent.com/zswxp59/bloom-jinsb/main/Au-vent-5s.mp4"
+  },
+  {
+   "key": "sheet",
+   "title": "Open the wallpaper sheet…",
+   "kind": "action"
+  }
+ ],
+ "script": "// VideoWallpaper - a looping video behind the lock screen and the home screen, played from a web address.\n// The video sits in the wallpaper window of iOS 27, above the poster; it pauses in apps, in the always-on\n// display and when the screen is off.\n\nconst DEFAULT_URL = \"https://raw.githubusercontent.com/zswxp59/bloom-jinsb/main/Au-vent-5s.mp4\";\n\nlet player = null, looper = null, layer = null, view = null, madeURL = null;\nlet inApp = false, on = true;\n\nfunction coverSheetManager() {\n  const c = cls(\"SBCoverSheetPresentationManager\");\n  if (!c) return null;\n  try { return c.sharedInstanceForMainDisplay(); } catch (e) { return null; }\n}\nfunction coverSheetVisible() {            // the lock screen, or the notification centre over an app\n  const p = coverSheetManager();\n  if (p) {\n    try { if (p.isVisible()) return true; } catch (e) {}\n    try { if (p.isPresented()) return true; } catch (e) {}\n  }\n  for (const w of views(\"SBCoverSheetWindow\")) {\n    try { if (!w.isHidden() && w.alpha() > 0.01) return true; } catch (e) {}\n  }\n  return false;\n}\nfunction alwaysOn() {                     // the always-on display (locked, dimmed)\n  const p = coverSheetManager();\n  if (!p) return false;\n  try { return !!p._isInAlwaysOn(); } catch (e) { return false; }\n}\nfunction screenOff() {                    // backlight off\n  const c = cls(\"SBBacklightController\");\n  if (!c) return false;\n  try { const bc = c.sharedInstanceForMainDisplay(); return bc ? bc.backlightState() === 0 : false; } catch (e) { return false; }\n}\n\nfunction posterContainer() {              // where the poster views live: the video goes on top of them\n  const hosts = views(\"PBUIPosterSceneLayerHostView\");\n  if (hosts.length) return hosts[0].superview();\n  const wv = views(\"SBFWallpaperView\");\n  if (wv.length) return wv[0];\n  const w = views(\"_SBWallpaperSecureWindow\");\n  if (w.length) return w[0];\n  return null;\n}\n\nfunction makePlayer(urlString) {\n  const url = cls(\"NSURL\").URLWithString_(urlString);\n  if (!url) return false;\n  const q = cls(\"AVQueuePlayer\").alloc().initWithURL_(url);\n  if (!q) return false;\n  q.setMuted_(!!pref(\"muted\"));\n  const item = cls(\"AVPlayerItem\").playerItemWithURL_(url);\n  try { looper = cls(\"AVPlayerLooper\").playerLooperWithPlayer_templateItem_(q, item); } catch (e) { looper = null; }\n  player = q; madeURL = urlString;\n  return true;\n}\n\nfunction dropPlayer() {\n  if (layer) { try { layer.removeFromSuperlayer(); } catch (e) {} layer = null; }\n  player = null; looper = null; madeURL = null;\n}\n\nfunction attach(container) {\n  const b = container.bounds();\n  if (!view) {\n    view = cls(\"UIView\").alloc().initWithFrame_(b);\n    view.setUserInteractionEnabled_(false);\n    view.setClipsToBounds_(true);\n    view.setAutoresizingMask_(2 | 16);\n    whenGone(view, \"setHidden:\", 1);\n    if (player) whenGone(player, \"pause\", 0);\n  }\n  if (!layer && player) {\n    layer = cls(\"AVPlayerLayer\").playerLayerWithPlayer_(player);\n    layer.setVideoGravity_(\"resizeAspectFill\");\n    layer.setFrame_(view.bounds());\n    view.layer().addSublayer_(layer);\n  }\n  container.addSubview_(view);            // (again) on top of the poster\n  view.setFrame_(b);\n  if (layer) layer.setFrame_(view.bounds());\n  view.setHidden_(false);\n}\n\n// an app that already carries VideoWallpaper (its sheet launcher exists) plays the video itself: this script then\n// only opens that sheet from its settings page and leaves the playing to the app.\nconst HAS_APP_VIDEO = !!cls(\"VWSheetLauncher\");\n\nfunction tick() {\n  if (HAS_APP_VIDEO) return;\n  if (!on || !pref(\"enabled\")) { if (view) view.setHidden_(true); if (player) player.pause(); return; }\n  const want = String(pref(\"url\") || DEFAULT_URL);\n  if (player && madeURL !== want) dropPlayer();\n  const container = posterContainer();\n  if (!container) return;\n  if (!player && !makePlayer(want)) return;\n  attach(container);\n  const locked = coverSheetVisible();\n  const show = locked ? !!pref(\"showLock\") : !!pref(\"showHome\");\n  if (view.isHidden() === show) view.setHidden_(!show);\n  const pause = !show || alwaysOn() || screenOff() || (inApp && !locked && !!pref(\"pauseInApps\"));\n  if (pause) { if (player.rate() !== 0) player.pause(); }\n  else { if (player.rate() === 0) player.play(); }\n}\n\nhook(\"SpringBoard\", \"frontDisplayDidChange:\", (self, orig, display) => {\n  orig();\n  inApp = !!display;\n});\n\nonPrefs(() => { tick(); });\nonSwitch(state => {\n  on = state;\n  if (!on) { if (view) view.setHidden_(true); if (player) player.pause(); } else tick();\n});\n\n// the settings page of this tweak has an action row \"Open the wallpaper sheet…\": the sheet itself is built in\n// SpringBoard by the app (VWSheetLauncher), when the app has it.\nfunction onAction(key) {\n  if (key !== \"sheet\") return false;\n  const launcher = cls(\"VWSheetLauncher\");\n  if (!launcher) { log(\"this app has no wallpaper sheet (it needs the jinsb build with VideoWallpaper)\"); return false; }\n  launcher.open();\n  return true;\n}\n\nif (HAS_APP_VIDEO) log(\"this app has VideoWallpaper built in - this script only opens its sheet (no second video)\");\nelse { every(1, tick); tick(); }\n"
+}
