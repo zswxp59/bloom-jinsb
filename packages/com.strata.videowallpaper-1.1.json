@@ -1,0 +1,52 @@
+{
+ "id": "com.strata.videowallpaper",
+ "name": "VideoWallpaper",
+ "version": "1.1",
+ "author": "Strata",
+ "description": "Video en boucle derriere l'ecran verrouille et l'accueil (v1.1 : placee dans la couche du wallpaper, devant la photo). Pause dans les apps, always-on, ecran eteint.",
+ "section": "Wallpaper",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Show the video wallpaper",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "showLock",
+   "title": "Lock screen",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "showHome",
+   "title": "Home screen",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "muted",
+   "title": "Muted",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "pauseInApps",
+   "title": "Pause while an app is open",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "url",
+   "title": "Video address",
+   "kind": "text",
+   "default": "https://raw.githubusercontent.com/zswxp59/bloom-jinsb/main/Au-vent-5s.mp4"
+  },
+  {
+   "key": "sheet",
+   "title": "Open the wallpaper sheet…",
+   "kind": "action"
+  }
+ ],
+ "script": "// VideoWallpaper v1.1 - video en boucle derriere l'ecran verrouille et l'accueil, lue depuis une adresse web.\n// v1.1 : la vidéo est placée DANS la couche du wallpaper de chaque écran (devant la photo,\n// derrière l'heure / les icônes) au lieu d'être ajoutée au premier hôte trouvé.\n// Elle se met en pause dans les apps, en always-on et écran éteint.\n\nconst DEFAULT_URL = \"https://raw.githubusercontent.com/zswxp59/bloom-jinsb/main/Au-vent-5s.mp4\";\n\nlet player = null, looper = null, layer = null, view = null, madeURL = null;\nlet inApp = false, on = true, lastContainer = null;\n\nfunction coverSheetManager() {\n  const c = cls(\"SBCoverSheetPresentationManager\");\n  if (!c) return null;\n  try { return c.sharedInstanceForMainDisplay(); } catch (e) { return null; }\n}\nfunction coverSheetVisible() {            // l'écran verrouillé, ou le centre de notifications sur une app\n  const p = coverSheetManager();\n  if (p) {\n    try { if (p.isVisible()) return true; } catch (e) {}\n    try { if (p.isPresented()) return true; } catch (e) {}\n  }\n  for (const w of views(\"SBCoverSheetWindow\")) {\n    try { if (!w.isHidden() && w.alpha() > 0.01) return true; } catch (e) {}\n  }\n  return false;\n}\nfunction alwaysOn() {\n  const p = coverSheetManager();\n  if (!p) return false;\n  try { return !!p._isInAlwaysOn(); } catch (e) { return false; }\n}\nfunction screenOff() {\n  const c = cls(\"SBBacklightController\");\n  if (!c) return false;\n  try { const bc = c.sharedInstanceForMainDisplay(); return bc ? bc.backlightState() === 0 : false; } catch (e) { return false; }\n}\n\nfunction visibleFirst(list) {\n  for (const v of list) { try { if (!v.isHidden() && v.alpha() > 0.01) return v; } catch (e) {} }\n  return list.length ? list[0] : null;\n}\nfunction contName(v) { try { return v.className(); } catch (e) { return String(v); } }\n\n// le conteneur du wallpaper de l'écran affiché : la vidéo va dedans\nfunction containerFor(locked) {\n  if (locked) {\n    const par = visibleFirst(views(\"SBCoverSheetParallaxContainerView\"));\n    if (par) return par;                       // la photo du verrou est dedans\n    const cs = visibleFirst(views(\"CSCoverSheetView\"));\n    if (cs) return cs;\n  } else {\n    const hs = visibleFirst(views(\"SBHomeScreenView\"));\n    if (hs) return hs;                         // devant le fond, derrière les icônes\n    const w = views(\"SBHomeScreenWindow\");\n    if (w.length) return w[0];\n  }\n  const hosts = views(\"PBUIPosterSceneLayerHostView\");\n  if (hosts.length) return hosts[0].superview();\n  return null;\n}\n\nfunction makePlayer(urlString) {\n  const url = cls(\"NSURL\").URLWithString_(urlString);\n  if (!url) return false;\n  const q = cls(\"AVQueuePlayer\").alloc().initWithURL_(url);\n  if (!q) return false;\n  q.setMuted_(!!pref(\"muted\"));\n  const item = cls(\"AVPlayerItem\").playerItemWithURL_(url);\n  try { looper = cls(\"AVPlayerLooper\").playerLooperWithPlayer_templateItem_(q, item); } catch (e) { looper = null; }\n  player = q; madeURL = urlString;\n  return true;\n}\n\nfunction dropPlayer() {\n  if (layer) { try { layer.removeFromSuperlayer(); } catch (e) {} layer = null; }\n  player = null; looper = null; madeURL = null;\n}\n\nfunction attach(container, locked) {\n  const b = container.bounds();\n  if (!view) {\n    view = cls(\"UIView\").alloc().initWithFrame_(b);\n    view.setUserInteractionEnabled_(false);\n    view.setClipsToBounds_(true);\n    view.setAutoresizingMask_(2 | 16);\n    whenGone(view, \"setHidden:\", 1);\n    if (player) whenGone(player, \"pause\", 0);\n  }\n  if (!layer && player) {\n    layer = cls(\"AVPlayerLayer\").playerLayerWithPlayer_(player);\n    layer.setVideoGravity_(\"resizeAspectFill\");\n    layer.setFrame_(view.bounds());\n    view.layer().addSublayer_(layer);\n  }\n  if (locked) {\n    container.addSubview_(view);               // au-dessus de la photo du verrou\n  } else {\n    try { container.insertSubview_atIndex_(view, 0); } catch (e) { container.addSubview_(view); }\n  }\n  view.setFrame_(b);\n  if (layer) layer.setFrame_(view.bounds());\n  view.setHidden_(false);\n}\n\nconst HAS_APP_VIDEO = !!cls(\"VWSheetLauncher\");\n\nfunction tick() {\n  if (HAS_APP_VIDEO) return;\n  if (!on || !pref(\"enabled\")) { if (view) view.setHidden_(true); if (player) player.pause(); return; }\n  const want = String(pref(\"url\") || DEFAULT_URL);\n  if (player && madeURL !== want) dropPlayer();\n  const locked = coverSheetVisible();\n  const container = containerFor(locked);\n  if (!container) return;\n  if (!player && !makePlayer(want)) return;\n  if (container !== lastContainer) { lastContainer = container; log(\"VideoWallpaper: vidéo placée dans \" + contName(container)); }\n  attach(container, locked);\n  const show = locked ? !!pref(\"showLock\") : !!pref(\"showHome\");\n  if (view.isHidden() === show) view.setHidden_(!show);\n  const pause = !show || alwaysOn() || screenOff() || (inApp && !locked && !!pref(\"pauseInApps\"));\n  if (pause) { if (player.rate() !== 0) player.pause(); }\n  else { if (player.rate() === 0) player.play(); }\n}\n\nhook(\"SpringBoard\", \"frontDisplayDidChange:\", (self, orig, display) => {\n  orig();\n  inApp = !!display;\n});\n\nonPrefs(() => { tick(); });\nonSwitch(state => {\n  on = state;\n  if (!on) { if (view) view.setHidden_(true); if (player) player.pause(); } else tick();\n});\n\nfunction onAction(key) {\n  if (key !== \"sheet\") return false;\n  const launcher = cls(\"VWSheetLauncher\");\n  if (!launcher) { log(\"cette app n'a pas de feuille de wallpaper (il faut la version jinsb avec VideoWallpaper intégrée)\"); return false; }\n  launcher.open();\n  return true;\n}\n\nif (HAS_APP_VIDEO) log(\"cette app a VideoWallpaper intégrée - ce script n'ouvre que sa feuille (pas de second vidéo)\");\nelse { every(1, tick); tick(); }"
+}

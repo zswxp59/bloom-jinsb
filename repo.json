@@ -5,12 +5,12 @@
   {
    "id": "com.strata.videowallpaper",
    "name": "VideoWallpaper",
-   "version": "1.0",
+   "version": "1.1",
    "author": "Strata",
-   "description": "Video en boucle derriere l'ecran verrouille et l'accueil. Pause dans les apps, en always-on et ecran eteint. (base : amania-Jailbreak/jinsb)",
+   "description": "Video en boucle derriere l'ecran verrouille et l'accueil (v1.1 : placee dans la couche du wallpaper, devant la photo). Pause dans les apps, always-on, ecran eteint.",
    "section": "Wallpaper",
-   "file": "packages/com.strata.videowallpaper-1.0.json",
-   "sha256": "f315c99c7a24c0d11ab5f45140f6db254572d72d9a0a081fa385abba8b55702e"
+   "file": "packages/com.strata.videowallpaper-1.1.json",
+   "sha256": "21b9abd418faacf2ea3217fffc741dc92889c1a1758ba7ffdf4c6bcc5a96ce94"
   },
   {
    "id": "com.strata.bloom",
