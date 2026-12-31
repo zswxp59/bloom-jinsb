@@ -5,12 +5,12 @@
   {
    "id": "com.strata.videowallpaper",
    "name": "VideoWallpaper",
-   "version": "1.1",
+   "version": "1.2",
    "author": "Strata",
-   "description": "Video en boucle derriere l'ecran verrouille et l'accueil (v1.1 : placee dans la couche du wallpaper, devant la photo). Pause dans les apps, always-on, ecran eteint.",
+   "description": "Video en boucle derriere l'ecran verrouille et l'accueil (v1.2 : placee dans la couche du wallpaper, devant la photo). Pause dans les apps, always-on, ecran eteint.",
    "section": "Wallpaper",
-   "file": "packages/com.strata.videowallpaper-1.1.json",
-   "sha256": "21b9abd418faacf2ea3217fffc741dc92889c1a1758ba7ffdf4c6bcc5a96ce94"
+   "file": "packages/com.strata.videowallpaper-1.2.json",
+   "sha256": "24faa12ceb7f1e98b62d2c311451f5f9a8aa20ef9351ce9cdca3ac586ecbc18d"
   },
   {
    "id": "com.strata.bloom",
