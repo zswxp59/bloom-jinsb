@@ -10,7 +10,7 @@
    "description": "Animations de notifications façon Bloom sur l'écran verrouillé, avec Blackout. Non officiel, pour jinsb.",
    "section": "Écran verrouillé",
    "file": "packages/com.strata.bloom-1.0.20.json",
-   "sha256": "c1479fc6f520b7290ae3ca51c901ef375b20d9b18c2532048a1f16ce03b7d75e"
+   "sha256": "8f194ccb13eb2e9aa868516584f519625b899d0829a3a9d5e1eab9e127e060e1"
   }
  ],
  "icon": "icon.png"
