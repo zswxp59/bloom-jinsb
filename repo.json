@@ -5,12 +5,12 @@
   {
    "id": "com.strata.bloom",
    "name": "Bloom",
-   "version": "1.0.3",
+   "version": "1.0.4",
    "author": "Strata",
    "description": "Animations de notifications faÃ§on Bloom sur l'Ã©cran verrouillÃ©, avec Blackout. Non officiel, pour jinsb.",
    "section": "Ã‰cran verrouillÃ©",
-   "file": "packages/com.strata.bloom-1.0.3.json",
-   "sha256": "b52ce3ce58ccddc4bc0301130257e725d85da745fb9e4dd55f16151cf393ed8b"
+   "file": "packages/com.strata.bloom-1.0.4.json",
+   "sha256": "59713041d5963b30726dd8637f272455fa4a8c67c8fabdb22096af3f14bb8c8c"
   }
  ],
  "icon": "icon.png"
