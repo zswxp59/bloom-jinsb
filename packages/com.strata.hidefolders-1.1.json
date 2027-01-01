@@ -1,0 +1,33 @@
+{
+ "id": "com.strata.hidefolders",
+ "name": "HideFolders",
+ "version": "1.1",
+ "author": "Strata",
+ "description": "Rend les dossiers de l'écran d'accueil invisibles tout en les laissant cliquables à leur emplacement. Inspiré de PrimalFolder, pour jinsb.",
+ "section": "Accueil",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Activé",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "hideText",
+   "title": "Cacher aussi le texte sous le dossier",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "note1",
+   "title": "Le dossier reste cliquable à son emplacement : un appui ouvre le dossier comme d'habitude.",
+   "kind": "note"
+  },
+  {
+   "key": "note2",
+   "title": "Si un dossier reste visible, envoie-moi le log de jinsb (il indique le nombre de dossiers masqués).",
+   "kind": "note"
+  }
+ ],
+ "script": "// HideFolders - masque les dossiers de l'écran d'accueil : ils deviennent invisibles\n// mais restent cliquables à leur emplacement. Dans l'esprit de PrimalFolder, pour jinsb.\n//\n// v1.1 : le clic ne marchait plus. Cause : UIKit ignore les touches sur une vue à\n// alpha 0. Correction : on laisse le cadre du dossier (SBIconView) à alpha normal et\n// on met à 0 ses SOUS-VUES (dessin du dossier, texte). Le cadre reste cliquable.\n\nconst P = {\n  enabled: () => pref(\"enabled\") !== false,\n  hideText: () => pref(\"hideText\") !== false,\n};\n\n// Soustractions mémorisées pour pouvoir tout restaurer quand on désactive.\nlet hiddenSubs = [];\nlet prevEnabled = null, prevHideText = null;\nlet logged = false;\n\nfunction isFolderIcon(v) {\n  let ic = null;\n  try { ic = v.icon(); } catch (e) { return false; }\n  if (!ic) return false;\n  let cn = \"\";\n  try { cn = String(ic.class()); } catch (e) { return false; }\n  return /folder/i.test(cn);\n}\n\nfunction folderIconViewsIn(root) {\n  const out = [];\n  function walk(v, depth) {\n    if (depth > 10 || out.length > 60) return;\n    let cn = \"\";\n    try { cn = String(v.class()); } catch (e) {}\n    if (/iconview/i.test(cn)) {\n      if (isFolderIcon(v)) { out.push(v); return; }\n    }\n    let subs = [];\n    try { subs = v.subviews() || []; } catch (e) {}\n    for (const s of subs) walk(s, depth + 1);\n  }\n  walk(root, 0);\n  return out;\n}\n\nfunction candidateWindows() {\n  const out = [];\n  try {\n    const wins = cls(\"UIApplication\").sharedApplication().windows() || [];\n    for (const w of wins) {\n      let cn = \"\";\n      try { cn = String(w.class()); } catch (e) {}\n      if (/coversheet|lockscreen|banner|alert|nowcast/i.test(cn)) continue;\n      let hidden = false;\n      try { hidden = w.isHidden() === true; } catch (e) {}\n      if (hidden) continue;\n      out.push(w);\n    }\n  } catch (e) {}\n  return out;\n}\n\nfunction alreadyHidden(s) {\n  for (const h of hiddenSubs) { if (h.v === s) return true; }\n  return false;\n}\n\nfunction applyOne(v) {\n  let subs = [];\n  try { subs = v.subviews() || []; } catch (e) {}\n  for (const s of subs) {\n    if (!P.hideText()) {\n      // Mode \"garder le texte\" : on ne cache que les vues de type image.\n      let cn = \"\";\n      try { cn = String(s.class()); } catch (e) {}\n      if (!/image|thumbnail|icon/i.test(cn)) continue;\n    }\n    let a = 1;\n    try { a = s.alpha(); } catch (e) {}\n    if (a === 0) continue;                       // déjà caché par nous ou par SpringBoard\n    if (!alreadyHidden(s)) hiddenSubs.push({ v: s, alpha: a });\n    try { s.setAlpha_(0); } catch (e) {}\n  }\n}\n\nfunction restore() {\n  for (const h of hiddenSubs) { try { h.v.setAlpha_(h.alpha); } catch (e) {} }\n  hiddenSubs = [];\n}\n\nfunction tick() {\n  const want = P.enabled();\n  const mode = P.hideText();\n  if (prevEnabled !== null && (want !== prevEnabled || mode !== prevHideText)) restore();\n  prevEnabled = want;\n  prevHideText = mode;\n  if (!want) return;\n  const found = [];\n  for (const w of candidateWindows()) {\n    try {\n      for (const v of folderIconViewsIn(w)) found.push(v);\n    } catch (e) {}\n  }\n  for (const v of found) applyOne(v);\n  if (!logged) {\n    logged = true;\n    log(\"HideFolders: \" + found.length + \" dossier(s) masqué(s) - invisibles mais cliquables à leur emplacement.\");\n  }\n}\n\nevery(1, tick);\n"
+}
