@@ -35,12 +35,12 @@
   {
    "id": "com.strata.pillbadge",
    "name": "PillBadge",
-   "version": "1.10",
+   "version": "1.11",
    "author": "Strata",
    "description": "Remplace le badge rond des notifications par un trait blanc allongé sous l'icône (comme la vidéo). Le nom de l'app est caché tant qu'il y a une notif. Pour jinsb.",
    "section": "Accueil",
-   "file": "packages/com.strata.pillbadge-1.10.json",
-   "sha256": "65a0c7f3058ef76efa28fea3df24cfcbb66be35efa1363d3577e8c9c2f01bfa9"
+   "file": "packages/com.strata.pillbadge-1.11.json",
+   "sha256": "9127c2745bd28c6f737b40e485c0e1616e6b5e3c969e6fe5cde732dbef32b93d"
   }
  ],
  "icon": "icon.png"
