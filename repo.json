@@ -21,6 +21,16 @@
    "section": "Écran verrouillé",
    "file": "packages/com.strata.bloom-1.0.56.json",
    "sha256": "0e091e971a2b0409956842ff9c348af1cd5bcfd613ac171fd52bae0fbd1b3ed9"
+  },
+  {
+   "id": "com.strata.hidefolders",
+   "name": "HideFolders",
+   "version": "1.0",
+   "author": "Strata",
+   "description": "Rend les dossiers de l'écran d'accueil invisibles tout en les laissant cliquables à leur emplacement. Inspiré de PrimalFolder, pour jinsb.",
+   "section": "Accueil",
+   "file": "packages/com.strata.hidefolders-1.0.json",
+   "sha256": "9347502cb1667fb2a87a911619f36d4e0062977fd9fd491cba0443c090439b3a"
   }
  ],
  "icon": "icon.png"
