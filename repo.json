@@ -25,12 +25,12 @@
   {
    "id": "com.strata.hidefolders",
    "name": "HideFolders",
-   "version": "1.0",
+   "version": "1.1",
    "author": "Strata",
    "description": "Rend les dossiers de l'écran d'accueil invisibles tout en les laissant cliquables à leur emplacement. Inspiré de PrimalFolder, pour jinsb.",
    "section": "Accueil",
-   "file": "packages/com.strata.hidefolders-1.0.json",
-   "sha256": "9347502cb1667fb2a87a911619f36d4e0062977fd9fd491cba0443c090439b3a"
+   "file": "packages/com.strata.hidefolders-1.1.json",
+   "sha256": "b803d40676f830a2c90519e721b881854cf63bbc44eeda417e6d61470d46cc5c"
   }
  ],
  "icon": "icon.png"
