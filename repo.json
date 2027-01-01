@@ -1,4 +1,4 @@
-{
+﻿{
  "name": "Source Strata",
  "description": "Tweaks custom pour jinsb, dont Bloom (animations de notifications façon Bloom).",
  "packages": [
@@ -35,12 +35,12 @@
   {
    "id": "com.strata.pillbadge",
    "name": "PillBadge",
-   "version": "1.0",
+   "version": "1.1",
    "author": "Strata",
    "description": "Remplace le badge rond des notifications par un trait blanc allongé sous l'icône (comme la vidéo). Le nom de l'app est caché tant qu'il y a une notif. Pour jinsb.",
    "section": "Accueil",
-   "file": "packages/com.strata.pillbadge-1.0.json",
-   "sha256": "179113adb0010459ea1e782d161008a642781c86e7fa72dc5374b644422b117a"
+   "file": "packages/com.strata.pillbadge-1.1.json",
+   "sha256": "6c68213e50c2fc71cd2087c5f48da68c456e94b33612cda360836fc2cd9e3efd"
   }
  ],
  "icon": "icon.png"
