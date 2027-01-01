@@ -5,12 +5,12 @@
   {
    "id": "com.strata.videowallpaper",
    "name": "VideoWallpaper",
-   "version": "1.6",
+   "version": "1.7",
    "author": "Strata",
    "description": "Video en boucle derriere l'ecran verrouille et l'accueil (v1.6). Plein ekran, pause dans les apps.",
    "section": "Wallpaper",
-   "file": "packages/com.strata.videowallpaper-1.6.json",
-   "sha256": "8fd217c2284000f22e72350442d25b6c7caa5ea44bec4a1e256afe38f05805a7"
+   "file": "packages/com.strata.videowallpaper-1.7.json",
+   "sha256": "85f3feb40179ee053a6916abc17738e4d0eceb13f4bbd79c2a5650f4431cb8c3"
   },
   {
    "id": "com.strata.bloom",
